@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scedric D. Arcasitas — Academic Portfolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scedric D. Arcasitas — Academic Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- ============ NAVIGATION ============ -->
 <header class="site-nav">
   <div class="nav-inner">
     <a href="#home" class="nav-brand">S. Arcasitas</a>
@@ -31,7 +33,6 @@
 
 <main>
 
-  <!-- ============ HEADER / PROFILE ============ -->
   <section id="home" class="profile">
     <div class="profile-inner">
       <img src="profile.jpg" alt="Profile photo" class="profile-photo">
@@ -40,7 +41,7 @@
         <h1>Scedric D. Arcasitas</h1>
         <p class="profile-meta">BS Computer Science · 3rd Year, Section A</p>
         <p class="profile-intro">
-          I document my quizzes, activities, and Examinations here as part of my 
+          I document my quizzes, activities, and Examinations here as part of my
           academic portfolio. This portfolio is organized by
           type of requirement and updated each term with new submissions and files.
         </p>
@@ -50,7 +51,6 @@
 
   <hr class="rule">
 
-  <!-- ============ QUIZZES ============ -->
   <section id="quizzes" class="records-section">
     <div class="section-inner">
       <h2>Quizzes</h2>
@@ -61,36 +61,33 @@
 
   <hr class="rule">
 
-  <!-- ============ ACTIVITIES ============ -->
   <section id="activities" class="records-section">
     <div class="section-inner">
       <h2>Activities</h2>
-      <p class="section-desc">In‑class and take‑home activities, exercises, and worksheets.</p>
+      <p class="section-desc">In‑class and take‑home activities, exercises, and certificates.</p>
       <div class="card-grid" id="activitiesGrid"></div>
     </div>
   </section>
 
   <hr class="rule">
 
-  <!-- ============ OTHER ACADEMIC WORKS ============ -->
   <section id="projects" class="records-section">
     <div class="section-inner">
-      <h2>Examinations</h2>
-      <p class="section-desc">Midterm and Finals</p>
+      <h2>Examinations/Projects</h2>
+      <p class="section-desc">Midterm and Final Projects</p>
       <div class="card-grid" id="othersGrid"></div>
     </div>
   </section>
 
   <hr class="rule">
 
-  <!-- ============ ABOUT ============ -->
   <section id="about" class="about-section">
     <div class="section-inner">
       <h2>About</h2>
       <p>
         This site collects my academic output for BS Computer Science into one place —
         quizzes, activities, and Examinations.
-        Each entry includes the date, along with any submitted files or images. 
+        Each entry includes the date, along with any submitted files or images.
         New entries are added as coursework progresses.
       </p>
       <dl class="about-details">
@@ -106,7 +103,6 @@
           <dt>Institution</dt>
           <dd>Cavite State of University - Silang Campus</dd>
         </div>
-       
       </dl>
     </div>
   </section>
@@ -121,19 +117,57 @@
     <a class="social-link" href="https://www.facebook.com/scedric.arcasitas.2024" target="_blank" rel="noreferrer" aria-label="Facebook">
       <i class="fa-brands fa-facebook"></i>
     </a>
-    <a class="social-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=scedric.arcasitas@gmail.com" target="_blank" rel="noreferrer" aria-label="Email">
+    <a
+      class="social-link"
+      href="https://mail.google.com/mail/?view=cm&fs=1&to=scedric.arcasitas@gmail.com"
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Email"
+    >
       <i class="fa-solid fa-envelope"></i>
     </a>
   </div>
   <p>&copy; 2026 Scedric D. Arcasitas. Academic portfolio, last updated for A.Y. 2026–2027.</p>
 </footer>
 
-<!-- ============ IMAGE LIGHTBOX MODAL ============ -->
 <div class="lightbox" id="lightbox" aria-hidden="true">
   <button class="lightbox-close" id="lightboxClose" aria-label="Close image">&times;</button>
   <img src="" alt="" id="lightboxImage">
 </div>
 
-<script src="script.js"></script>
+<dialog class="pdf-viewer" id="pdfViewer" aria-labelledby="pdfViewerTitle">
+  <div class="pdf-viewer-panel">
+    <header class="pdf-viewer-header">
+      <h2 id="pdfViewerTitle">PDF preview</h2>
+      <div class="pdf-viewer-actions">
+        <a id="pdfDownload" class="pdf-viewer-action" download>Download</a>
+        <a id="pdfOpenNewTab" class="pdf-viewer-action" target="_blank" rel="noopener">Open in new tab</a>
+        <button class="pdf-viewer-close" id="pdfViewerClose" type="button" aria-label="Close PDF viewer">&times;</button>
+      </div>
+    </header>
+    <div class="pdf-viewer-toolbar">
+      <div class="pdf-zoom-controls" aria-label="PDF zoom controls">
+        <button id="pdfZoomOut" type="button" aria-label="Zoom out" disabled>&minus;</button>
+        <output id="pdfZoomLevel">100%</output>
+        <button id="pdfZoomIn" type="button" aria-label="Zoom in" disabled>+</button>
+      </div>
+      <span class="pdf-page-indicator" id="pdfPageIndicator">Page 0 of 0</span>
+    </div>
+    <div class="pdf-viewer-content">
+      <div class="pdf-viewer-status" id="pdfViewerLoading" role="status">
+        <span class="pdf-loading-spinner" aria-hidden="true"></span>
+        <span>Loading PDF...</span>
+      </div>
+      <div class="pdf-viewer-status pdf-viewer-error" id="pdfViewerError" role="alert" hidden>
+        <p>Can't preview, download instead.</p>
+        <a id="pdfFallbackDownload" class="pdf-viewer-action" download>Download PDF</a>
+      </div>
+      <div class="pdf-page-container" id="pdfPageContainer" aria-label="PDF pages" hidden></div>
+    </div>
+  </div>
+</dialog>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="script.js"></script>
 </body>
 </html>
