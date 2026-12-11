@@ -238,6 +238,616 @@ h1, h2, h3 {
   font-size: 0.95rem;
 }
 
+/* ---------- Featured project and papers ---------- */
+.project-papers-grid {
+  --project-bg: var(--color-bg);
+  --project-card: var(--color-surface);
+  --project-border: var(--color-border);
+  --project-text: var(--color-text);
+  --project-muted: var(--color-text-muted);
+  --project-accent: var(--color-accent);
+}
+
+.papers-dialog {
+  --project-bg: #161616;
+  --project-card: #1a1a1a;
+  --project-border: #2a2a2a;
+  --project-text: #f2efe9;
+  --project-muted: #8d8d8d;
+  --project-accent: #d9a441;
+}
+
+.project-papers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.project-paper-card {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--project-card);
+  color: var(--project-text);
+}
+
+.project-paper-card h3 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.project-paper-sub {
+  margin: 0 0 var(--space-2);
+  color: var(--project-muted);
+  font-size: 0.95rem;
+}
+
+.project-paper-label {
+  display: block;
+  margin: 20px 0 8px;
+  color: var(--project-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.project-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--project-border);
+  border-radius: 10px;
+  background: #222;
+  color: inherit;
+}
+
+.project-thumb img {
+  position: absolute;
+  inset: 22px 0 0;
+  width: 100%;
+  height: calc(100% - 22px);
+  object-fit: cover;
+  object-position: center;
+}
+
+.project-thumb-bar {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--project-border);
+  background: #262626;
+}
+
+.project-thumb-bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #444;
+}
+
+.project-thumb::after {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 26, 26, 0);
+  content: "";
+  transition: background 0.2s ease;
+}
+
+.project-thumb:hover::after,
+.project-thumb:focus-visible::after {
+  background: rgba(26, 26, 26, 0.25);
+}
+
+.project-link-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--project-border);
+  border-radius: 10px;
+  color: var(--project-text);
+  font-size: 0.875rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.project-website-row {
+  margin-top: 10px;
+}
+
+.project-link-row:hover,
+.project-link-row:focus-visible {
+  border-color: #3a3a3a;
+  background: #222;
+}
+
+.project-link-row svg,
+.project-link-row em {
+  flex: none;
+}
+
+.project-link-row svg {
+  color: var(--project-muted);
+}
+
+.project-link-row span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-link-row em {
+  color: var(--project-accent);
+  font-style: normal;
+}
+
+.papers-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.papers-folder {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--project-border);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.papers-folder:hover {
+  border-color: #3a3a3a;
+  background: #222;
+}
+
+.papers-folder svg {
+  flex: none;
+  width: 40px;
+  height: 34px;
+}
+
+.papers-folder b,
+.papers-folder small {
+  display: block;
+}
+
+.papers-folder b {
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+}
+
+.papers-folder small {
+  color: var(--project-muted);
+  font-size: 0.8125rem;
+}
+
+.papers-chevron {
+  margin-left: auto;
+  color: var(--project-muted);
+}
+
+.project-papers-grid :focus-visible,
+.papers-dialog :focus-visible {
+  outline: 2px solid var(--project-accent);
+  outline-offset: 2px;
+}
+
+.papers-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--project-border);
+  border-radius: 10px;
+  background: var(--project-card);
+  color: var(--project-text);
+}
+
+.papers-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.38);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.papers-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--project-border);
+}
+
+.papers-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.papers-dialog-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.papers-dialog-title h2 {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.papers-back,
+.papers-download,
+.papers-open-tab,
+.papers-close {
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--project-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.papers-back {
+  display: none;
+  flex: none;
+  margin-right: 6px;
+  padding: 6px 10px;
+  font-size: 0.875rem;
+}
+
+.papers-back:hover,
+.papers-close:hover {
+  background: #222;
+}
+
+.papers-dialog.viewing .papers-back {
+  display: inline-block;
+}
+
+.papers-download,
+.papers-open-tab {
+  display: none;
+  flex: none;
+  margin-right: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--project-border);
+  border-radius: 8px;
+  color: var(--project-accent);
+  font-size: 0.8125rem;
+}
+
+.papers-download:hover,
+.papers-open-tab:hover {
+  background: #222;
+}
+
+.papers-dialog.viewing .papers-download,
+.papers-dialog.viewing .papers-open-tab {
+  display: inline-block;
+}
+
+.papers-close {
+  flex: none;
+  padding: 4px 8px;
+  color: var(--project-muted);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.papers-files {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 10px;
+  list-style: none;
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+}
+
+.papers-files::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.papers-files::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.papers-files::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.papers-files:hover,
+.papers-files.is-scrolling {
+  scrollbar-color: var(--project-accent) transparent;
+}
+
+.papers-files:hover::-webkit-scrollbar-thumb,
+.papers-files.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--project-accent);
+}
+
+.papers-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--project-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.papers-file:hover,
+.papers-file:focus-visible {
+  background: #222;
+}
+
+.papers-file-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 40px;
+  border-radius: 5px;
+  background: var(--project-border);
+  color: var(--project-accent);
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.papers-file-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.papers-file-name b,
+.papers-file-name small {
+  display: block;
+}
+
+.papers-file-name b {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.papers-file-name small,
+.papers-file-open {
+  color: var(--project-muted);
+  font-size: 0.75rem;
+}
+
+.papers-file-open {
+  flex: none;
+}
+
+.papers-dialog.viewing {
+  width: min(94vw, 1120px);
+  height: min(92vh, 900px);
+  max-height: none;
+  border: 0;
+  background: transparent;
+}
+
+.papers-dialog.viewing::backdrop {
+  background: rgba(18, 18, 18, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.papers-dialog[open].viewing {
+  display: flex;
+  flex-direction: column;
+}
+
+.papers-dialog.viewing .papers-dialog-header {
+  min-height: 58px;
+  padding: 8px 14px;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.papers-dialog.viewing .papers-dialog-title h2 {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.papers-dialog.viewing .papers-dialog-actions {
+  gap: 8px;
+}
+
+.papers-dialog.viewing .papers-download,
+.papers-dialog.viewing .papers-open-tab {
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 0.78rem;
+}
+
+.papers-dialog.viewing .papers-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--project-border);
+  background: var(--project-card);
+  font-size: 1.4rem;
+}
+
+.papers-dialog.viewing .papers-files {
+  display: none;
+}
+
+.papers-toolbar {
+  display: none;
+  min-height: 48px;
+  padding: 6px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+}
+
+.papers-dialog.viewing .papers-toolbar {
+  display: flex;
+}
+
+.papers-dialog.image-viewing .papers-toolbar {
+  display: none;
+}
+
+.papers-dialog.viewing.image-viewing {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.papers-dialog.image-viewing .papers-dialog-header {
+  display: none;
+}
+
+.papers-dialog.image-viewing::backdrop {
+  background: rgba(18, 18, 18, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.papers-toolbar .pdf-zoom-controls output,
+.papers-toolbar .pdf-page-indicator {
+  color: var(--project-muted);
+}
+
+.papers-toolbar .pdf-zoom-controls button {
+  border-color: var(--project-border);
+  background: var(--project-card);
+  color: var(--project-text);
+}
+
+.papers-toolbar .pdf-zoom-controls button:not(:disabled):hover {
+  border-color: var(--project-accent);
+  color: var(--project-accent);
+}
+
+.papers-viewer {
+  display: none;
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  background: transparent;
+}
+
+.papers-dialog.viewing .papers-viewer {
+  display: block;
+}
+
+.papers-viewer .pdf-viewer-status {
+  z-index: 1;
+}
+
+.papers-page-container .pdf-page {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  justify-content: center;
+  background: transparent;
+  box-shadow: none;
+}
+
+.papers-page-container .pdf-page canvas {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.papers-image-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.papers-image-container[hidden] {
+  display: none;
+}
+
+.papers-image-container img {
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 1px solid var(--project-border);
+}
+
+.papers-image-close {
+  display: none;
+  z-index: 2;
+}
+
+.papers-dialog.image-viewing .papers-image-close {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
 /* File list within a card */
 .file-list {
   list-style: none;
@@ -537,12 +1147,18 @@ h1, h2, h3 {
 .lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.92);
+  background: rgba(18, 18, 18, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   display: none;
   align-items: center;
   justify-content: center;
   z-index: 100;
-  padding: var(--space-3);
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
 }
 
 .lightbox.open {
@@ -550,8 +1166,10 @@ h1, h2, h3 {
 }
 
 .lightbox img {
-  max-width: 90vw;
-  max-height: 85vh;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   border: 1px solid var(--color-border);
 }
@@ -567,6 +1185,10 @@ h1, h2, h3 {
   line-height: 1;
   width: 36px;
   height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   cursor: pointer;
 }
 
@@ -742,7 +1364,15 @@ h1, h2, h3 {
   scrollbar-color: var(--color-accent) transparent;
 }
 
+.pdf-page-container:hover {
+  scrollbar-color: var(--color-accent) transparent;
+}
+
 .pdf-page-container.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+}
+
+.pdf-page-container:hover::-webkit-scrollbar-thumb {
   background: var(--color-accent);
 }
 
@@ -858,6 +1488,59 @@ h1, h2, h3 {
 
   .about-details {
     grid-template-columns: 1fr;
+  }
+
+  .papers-folder-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .papers-dialog.viewing {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    max-height: none;
+  }
+
+  .papers-dialog.viewing .papers-dialog-header {
+    flex-wrap: wrap;
+  }
+
+  .papers-dialog.viewing .papers-dialog-title {
+    flex: 1 1 100%;
+  }
+
+  .papers-dialog.viewing .papers-dialog-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .papers-dialog-header {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .papers-dialog-actions {
+    gap: 4px;
+  }
+
+  .papers-dialog-title h2 {
+    font-size: 0.9rem;
+  }
+
+  .papers-toolbar {
+    padding: 6px 10px;
+  }
+
+  .papers-dialog.image-viewing .papers-image-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lightbox-close {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    width: 44px;
+    height: 44px;
   }
 
   .pdf-viewer {

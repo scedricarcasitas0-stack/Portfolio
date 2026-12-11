@@ -1,5 +1,10 @@
 // Add portfolio entries to the matching array below.
 
+if (window.pdfjsLib) {
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
 const quizzes = [
   {
     title: "Quiz 1: Emerging technologies",
@@ -159,6 +164,25 @@ const others = [
       { src: "MidtermExamThumbnail.png", fullSrc: "MidtermExam.png", alt: "Midterm Exam" }
     ]
   }
+];
+
+const systemPapers = [
+  "Refactoring Code with SOLID Principles.pdf",
+  "LOW-FIDELITY PROTOTYPE.pdf",
+  "Identify and Diagram the Adapter Pattern.pdf",
+  "High-Fidelity Prototype.pdf",
+  "Design Pattern Implementation.pdf",
+  "Code-Review.pdf",
+  "Apply SRP and OCP .pdf",
+  "_Identify and Implement the Observer Pattern.pdf",
+  "Draft SRS.pdf"
+];
+
+const projectEvaluationFiles = [
+  "Faculty Eval Form.jpg",
+  "Faculty Eval Form2.jpg",
+  "Project Eval_GradingMatrix.jpg",
+  "Project Eval_GradingMatrix2.jpg"
 ];
 
 // Build entry cards and PDF attachment previews.
@@ -497,6 +521,359 @@ quizThumb(".card-activity .record-thumb", { height: 200 });
 
 renderSection(others, "othersGrid", "exam");
 quizThumb(".card-exam .record-thumb", { height: 200 });
+
+// Papers are buttons so selecting a document stays inside the site dialog.
+const papersDialog = document.getElementById("papersDialog");
+const openPapersFolder = document.getElementById("openPapersFolder");
+const openEvaluationFolder = document.getElementById("openEvaluationFolder");
+const papersFiles = document.getElementById("papersFiles");
+const papersDialogTitle = document.getElementById("papersDialogTitle");
+const papersBack = document.getElementById("papersBack");
+const papersDownload = document.getElementById("papersDownload");
+const papersOpenTab = document.getElementById("papersOpenTab");
+const papersClose = document.getElementById("papersClose");
+const papersZoomOut = document.getElementById("papersZoomOut");
+const papersZoomIn = document.getElementById("papersZoomIn");
+const papersZoomLevel = document.getElementById("papersZoomLevel");
+const papersPageIndicator = document.getElementById("papersPageIndicator");
+const papersViewerLoading = document.getElementById("papersViewerLoading");
+const papersViewerError = document.getElementById("papersViewerError");
+const papersPageContainer = document.getElementById("papersPageContainer");
+const papersImageContainer = document.getElementById("papersImageContainer");
+const papersImagePreview = document.getElementById("papersImagePreview");
+const papersImageClose = document.getElementById("papersImageClose");
+const papersViewer = document.querySelector(".papers-viewer");
+let lastOpenedPaperButton = null;
+let lastOpenedFolderButton = openPapersFolder;
+let currentFolderName = "System Papers";
+let currentPaper = null;
+let papersScrollbarHideTimer = 0;
+let papersPageScrollbarHideTimer = 0;
+let papersPdfDocument = null;
+let papersPdfUrl = "";
+let papersPdfRenderTasks = [];
+let papersPdfGeneration = 0;
+let papersPdfRequestGeneration = 0;
+let papersPdfZoom = 1;
+let papersPdfBaseScale = 1;
+
+function renderPapersFileList(files, folderName) {
+  currentFolderName = folderName;
+  papersDialogTitle.textContent = folderName;
+  papersFiles.replaceChildren();
+
+  files.forEach((file) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    const icon = document.createElement("span");
+    const details = document.createElement("span");
+    const fileName = document.createElement("b");
+    const fileType = document.createElement("small");
+    const openLabel = document.createElement("span");
+    const isPdf = file.type === "PDF";
+    const relativePath = file.folder
+      ? `${file.folder}/${encodeURIComponent(file.name)}`
+      : encodeURIComponent(file.name);
+
+    button.type = "button";
+    button.className = "papers-file";
+    button.dataset.name = file.name;
+    button.dataset.type = file.type;
+    button.dataset.url = new URL(`papers/${relativePath}`, document.baseURI).href;
+    button.setAttribute("aria-label", `View ${file.name}`);
+
+    icon.className = "papers-file-icon";
+    icon.textContent = file.type;
+    icon.setAttribute("aria-hidden", "true");
+
+    details.className = "papers-file-name";
+    fileName.textContent = file.name;
+    fileType.textContent = isPdf ? "PDF document" : "Image";
+    details.append(fileName, fileType);
+
+    openLabel.className = "papers-file-open";
+    openLabel.textContent = "View";
+    openLabel.setAttribute("aria-hidden", "true");
+
+    button.append(icon, details, openLabel);
+    item.appendChild(button);
+    papersFiles.appendChild(item);
+  });
+}
+
+const systemPaperFiles = systemPapers.map((name) => ({ name, type: "PDF" }));
+const evaluationPaperFiles = projectEvaluationFiles.map((name) => ({
+  name,
+  type: "JPG",
+  folder: "evaluation"
+}));
+
+function cancelPapersPdfRenderTasks() {
+  papersPdfRenderTasks.forEach((task) => task.cancel());
+  papersPdfRenderTasks = [];
+}
+
+function resetPapersPdfViewer() {
+  papersPdfRequestGeneration += 1;
+  papersPdfGeneration += 1;
+  cancelPapersPdfRenderTasks();
+  papersPdfDocument = null;
+  papersPdfUrl = "";
+  papersPdfZoom = 1;
+  papersZoomLevel.textContent = "100%";
+  papersZoomOut.disabled = true;
+  papersZoomIn.disabled = true;
+  papersPageIndicator.textContent = "Page 0 of 0";
+  papersPageContainer.replaceChildren();
+  papersPageContainer.classList.remove("is-scrolling");
+  papersPageContainer.hidden = true;
+  papersImagePreview.onload = null;
+  papersImagePreview.onerror = null;
+  papersImagePreview.removeAttribute("src");
+  papersImageContainer.hidden = true;
+  papersDialog.classList.remove("image-viewing");
+  papersViewerLoading.querySelector("span:last-child").textContent = "Loading file...";
+  papersViewerLoading.hidden = false;
+  papersViewerError.hidden = true;
+}
+
+function getVisiblePapersPageNumber() {
+  const pages = papersPageContainer.querySelectorAll(".pdf-page");
+  if (!pages.length) return 1;
+
+  const containerRect = papersPageContainer.getBoundingClientRect();
+  const targetY = containerRect.top + Math.min(100, containerRect.height / 3);
+  let visiblePage = 1;
+  pages.forEach((page) => {
+    if (page.getBoundingClientRect().top <= targetY) {
+      visiblePage = Number(page.dataset.pageNumber);
+    }
+  });
+  return visiblePage;
+}
+
+function updatePapersPageIndicator() {
+  if (!papersPdfDocument) return;
+  papersPageIndicator.textContent =
+    `Page ${getVisiblePapersPageNumber()} of ${papersPdfDocument.numPages}`;
+}
+
+function showPapersPdfError(error) {
+  console.error("Paper preview failed.", error);
+  papersViewerLoading.hidden = true;
+  papersViewerError.hidden = false;
+  papersPageContainer.hidden = true;
+  papersZoomOut.disabled = true;
+  papersZoomIn.disabled = true;
+  papersPageIndicator.textContent = "Preview unavailable";
+}
+
+async function renderPapersPdfPages(pdf) {
+  cancelPapersPdfRenderTasks();
+  const generation = ++papersPdfGeneration;
+  const pageToRestore = getVisiblePapersPageNumber();
+  papersPageContainer.replaceChildren();
+  papersViewerError.hidden = true;
+  papersViewerLoading.querySelector("span:last-child").textContent = "Rendering PDF pages...";
+  papersViewerLoading.hidden = false;
+
+  const firstPage = await pdf.getPage(1);
+  if (generation !== papersPdfGeneration) return;
+
+  papersPageContainer.hidden = false;
+  const baseViewport = firstPage.getViewport({ scale: 1 });
+  const pageAreaWidth = Math.max(papersPageContainer.clientWidth - 40, 1);
+  const availableWidth = Math.min(pageAreaWidth, Math.max(pageAreaWidth * 0.82, 240));
+  papersPdfBaseScale = Math.min(1.5, availableWidth / baseViewport.width);
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    if (generation !== papersPdfGeneration) return;
+
+    const page = pageNumber === 1 ? firstPage : await pdf.getPage(pageNumber);
+    if (generation !== papersPdfGeneration) return;
+
+    const viewport = page.getViewport({ scale: papersPdfBaseScale * papersPdfZoom });
+    const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(viewport.width * outputScale);
+    canvas.height = Math.ceil(viewport.height * outputScale);
+    canvas.style.width = `${viewport.width}px`;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", `Page ${pageNumber}`);
+
+    const pageElement = document.createElement("div");
+    pageElement.className = "pdf-page";
+    pageElement.dataset.pageNumber = String(pageNumber);
+    pageElement.appendChild(canvas);
+    papersPageContainer.appendChild(pageElement);
+
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Canvas is unavailable for the PDF page.");
+
+    const renderTask = page.render({
+      canvasContext: context,
+      viewport,
+      transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale],
+      background: "#fff"
+    });
+    papersPdfRenderTasks.push(renderTask);
+
+    try {
+      await renderTask.promise;
+    } catch (error) {
+      if (generation !== papersPdfGeneration || error.name === "RenderingCancelledException") return;
+      throw error;
+    } finally {
+      papersPdfRenderTasks = papersPdfRenderTasks.filter((task) => task !== renderTask);
+    }
+  }
+
+  if (generation !== papersPdfGeneration) return;
+  papersViewerLoading.hidden = true;
+  papersPageContainer.hidden = false;
+  papersZoomOut.disabled = papersPdfZoom <= 0.5;
+  papersZoomIn.disabled = papersPdfZoom >= 2.5;
+  papersZoomLevel.textContent = `${Math.round(papersPdfZoom * 100)}%`;
+  papersPageIndicator.textContent = `Page ${pageToRestore} of ${pdf.numPages}`;
+
+  const pageToScrollTo = papersPageContainer.querySelector(`[data-page-number="${pageToRestore}"]`);
+  if (pageToScrollTo) pageToScrollTo.scrollIntoView({ block: "start" });
+}
+
+async function openPapersPdf(file) {
+  resetPapersPdfViewer();
+  papersPdfUrl = file.url;
+  const requestGeneration = papersPdfRequestGeneration;
+  papersViewerLoading.querySelector("span:last-child").textContent = "Loading PDF...";
+
+  try {
+    const pdf = await getPdfDocument(file.url);
+    if (!papersDialog.open || papersPdfUrl !== file.url || requestGeneration !== papersPdfRequestGeneration) return;
+    papersPdfDocument = pdf;
+    papersPageIndicator.textContent = `Page 1 of ${pdf.numPages}`;
+    await renderPapersPdfPages(pdf);
+  } catch (error) {
+    if (papersDialog.open && papersPdfUrl === file.url && requestGeneration === papersPdfRequestGeneration) {
+      showPapersPdfError(error);
+    }
+  }
+}
+
+function openPapersImage(file) {
+  resetPapersPdfViewer();
+  papersDialog.classList.add("image-viewing");
+  papersImageClose.focus();
+  papersViewerLoading.querySelector("span:last-child").textContent = "Loading image...";
+  const requestGeneration = papersPdfRequestGeneration;
+  papersPdfUrl = file.url;
+  papersImagePreview.alt = file.name;
+  papersImagePreview.onload = () => {
+    if (!papersDialog.open || papersPdfUrl !== file.url || requestGeneration !== papersPdfRequestGeneration) return;
+    papersViewerLoading.hidden = true;
+    papersViewerError.hidden = true;
+    papersImageContainer.hidden = false;
+  };
+  papersImagePreview.onerror = (error) => {
+    if (papersDialog.open && papersPdfUrl === file.url && requestGeneration === papersPdfRequestGeneration) {
+      showPapersPdfError(error);
+    }
+  };
+  papersImagePreview.src = file.url;
+}
+
+function changePapersPdfZoom(change) {
+  if (!papersPdfDocument) return;
+  papersPdfZoom = Math.min(2.5, Math.max(0.5, papersPdfZoom + change));
+  papersZoomLevel.textContent = `${Math.round(papersPdfZoom * 100)}%`;
+  renderPapersPdfPages(papersPdfDocument).catch((error) => {
+    if (papersDialog.open && papersDialog.classList.contains("viewing")) showPapersPdfError(error);
+  });
+}
+
+function returnToPapersList() {
+  papersDialog.classList.remove("viewing");
+  resetPapersPdfViewer();
+  papersDialogTitle.textContent = currentFolderName;
+  currentPaper = null;
+  if (lastOpenedPaperButton) lastOpenedPaperButton.focus();
+}
+
+papersDialog.addEventListener("cancel", (event) => {
+  if (!papersDialog.classList.contains("viewing")) return;
+  event.preventDefault();
+  returnToPapersList();
+});
+
+papersDialog.addEventListener("close", () => {
+  papersDialog.classList.remove("viewing");
+  resetPapersPdfViewer();
+  currentPaper = null;
+  lastOpenedFolderButton.focus();
+});
+
+function openPapersFolderDialog(button, folderName, files) {
+  lastOpenedFolderButton = button;
+  lastOpenedPaperButton = null;
+  renderPapersFileList(files, folderName);
+  papersDialog.showModal();
+}
+
+openPapersFolder.addEventListener("click", () => {
+  openPapersFolderDialog(openPapersFolder, "System Papers", systemPaperFiles);
+});
+openEvaluationFolder.addEventListener("click", () => {
+  openPapersFolderDialog(openEvaluationFolder, "Project Grade and Evaluation", evaluationPaperFiles);
+});
+papersClose.addEventListener("click", () => papersDialog.close());
+papersImageClose.addEventListener("click", () => papersDialog.close());
+papersBack.addEventListener("click", returnToPapersList);
+papersFiles.addEventListener("scroll", () => {
+  papersFiles.classList.add("is-scrolling");
+  window.clearTimeout(papersScrollbarHideTimer);
+  papersScrollbarHideTimer = window.setTimeout(() => {
+    papersFiles.classList.remove("is-scrolling");
+  }, 700);
+});
+papersPageContainer.addEventListener("scroll", () => {
+  papersPageContainer.classList.add("is-scrolling");
+  window.clearTimeout(papersPageScrollbarHideTimer);
+  papersPageScrollbarHideTimer = window.setTimeout(() => {
+    papersPageContainer.classList.remove("is-scrolling");
+  }, 700);
+  window.requestAnimationFrame(updatePapersPageIndicator);
+});
+papersFiles.addEventListener("click", (event) => {
+  const button = event.target.closest("button.papers-file");
+  if (!button) return;
+
+  lastOpenedPaperButton = button;
+  currentPaper = { name: button.dataset.name, url: button.dataset.url, type: button.dataset.type };
+  papersDialogTitle.textContent = currentPaper.name;
+  papersDialog.classList.add("viewing");
+  if (currentPaper.type === "PDF") {
+    papersBack.focus();
+    openPapersPdf(currentPaper);
+  } else {
+    openPapersImage(currentPaper);
+  }
+});
+papersZoomOut.addEventListener("click", () => changePapersPdfZoom(-0.25));
+papersZoomIn.addEventListener("click", () => changePapersPdfZoom(0.25));
+papersDownload.addEventListener("click", () => {
+  if (!currentPaper) return;
+  const link = document.createElement("a");
+  link.href = currentPaper.url;
+  link.download = currentPaper.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+});
+papersOpenTab.addEventListener("click", () => {
+  if (currentPaper) window.open(currentPaper.url, "_blank", "noopener");
+});
+papersDialog.addEventListener("click", (event) => {
+  if (event.target === papersDialog) papersDialog.close();
+});
 
 // Image and PDF viewer state and interactions.
 const lightbox = document.getElementById("lightbox");
