@@ -559,10 +559,21 @@ h1, h2, h3 {
 }
 
 .papers-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  padding: 4px 8px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--project-border);
+  background: var(--project-card);
   color: var(--project-muted);
-  font-size: 1.375rem;
+  font-size: 1.4rem;
   line-height: 1;
 }
 
@@ -693,6 +704,7 @@ h1, h2, h3 {
 
 .papers-dialog.viewing .papers-dialog-actions {
   gap: 8px;
+  margin-right: 44px;
 }
 
 .papers-dialog.viewing .papers-download,
@@ -703,15 +715,8 @@ h1, h2, h3 {
 }
 
 .papers-dialog.viewing .papers-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--project-border);
-  background: var(--project-card);
-  font-size: 1.4rem;
+  top: 10px;
+  right: 14px;
 }
 
 .papers-dialog.viewing .papers-files {
@@ -829,23 +834,10 @@ h1, h2, h3 {
   border: 1px solid var(--project-border);
 }
 
-.papers-image-close {
-  display: none;
-  z-index: 2;
-}
-
-.papers-dialog.image-viewing .papers-image-close {
+.papers-dialog.viewing.image-viewing .papers-close {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  font-size: 1.4rem;
-  line-height: 1;
 }
 
 /* File list within a card */
@@ -1507,10 +1499,12 @@ h1, h2, h3 {
 
   .papers-dialog.viewing .papers-dialog-title {
     flex: 1 1 100%;
+    padding-right: 44px;
   }
 
   .papers-dialog.viewing .papers-dialog-actions {
-    width: 100%;
+    width: calc(100% - 44px);
+    margin-right: 44px;
     justify-content: flex-end;
   }
 
@@ -1531,7 +1525,7 @@ h1, h2, h3 {
     padding: 6px 10px;
   }
 
-  .papers-dialog.image-viewing .papers-image-close {
+  .papers-dialog.viewing .papers-close {
     width: 44px;
     height: 44px;
   }

@@ -541,7 +541,6 @@ const papersViewerError = document.getElementById("papersViewerError");
 const papersPageContainer = document.getElementById("papersPageContainer");
 const papersImageContainer = document.getElementById("papersImageContainer");
 const papersImagePreview = document.getElementById("papersImagePreview");
-const papersImageClose = document.getElementById("papersImageClose");
 const papersViewer = document.querySelector(".papers-viewer");
 let lastOpenedPaperButton = null;
 let lastOpenedFolderButton = openPapersFolder;
@@ -762,7 +761,7 @@ async function openPapersPdf(file) {
 function openPapersImage(file) {
   resetPapersPdfViewer();
   papersDialog.classList.add("image-viewing");
-  papersImageClose.focus();
+  papersClose.focus();
   papersViewerLoading.querySelector("span:last-child").textContent = "Loading image...";
   const requestGeneration = papersPdfRequestGeneration;
   papersPdfUrl = file.url;
@@ -825,7 +824,6 @@ openEvaluationFolder.addEventListener("click", () => {
   openPapersFolderDialog(openEvaluationFolder, "Project Grade and Evaluation", evaluationPaperFiles);
 });
 papersClose.addEventListener("click", () => papersDialog.close());
-papersImageClose.addEventListener("click", () => papersDialog.close());
 papersBack.addEventListener("click", returnToPapersList);
 papersFiles.addEventListener("scroll", () => {
   papersFiles.classList.add("is-scrolling");
